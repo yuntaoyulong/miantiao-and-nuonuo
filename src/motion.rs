@@ -1,5 +1,9 @@
 //! Render a pose library, not a playlist. Each row is independently addressable
 //! by the pointer state machines. The two cats have different leading paws.
+mod colours;
+mod iris_pair;
+mod iris_solo;
+mod pair_mask;
 mod reactions;
 use crate::art::{Art, N};
 use std::{f32::consts::TAU, io};
@@ -53,6 +57,8 @@ fn sequence(filename: &str, xcuts: &[&[u32]], ycuts: &[u32]) -> Sequence {
                     px.fill(0)
                 }
             }
+            // Resolve the cats' colours before any scaling, mirroring or compositing.
+            colours::render(&mut img, filename, result.len(), x0, y0);
             result.push(Pose { img, scale: 1. });
         }
     }
@@ -279,7 +285,8 @@ impl Pet {
         a.map.draw_pixmap(0, 0, pose.img.as_ref(), &paint, tr, None);
     }
 }
-pub fn atlas() -> io::Result<Vec<u8>> {
+/// Also keep the first greeting at source resolution for the offline gallery.
+pub fn atlas() -> io::Result<(Vec<u8>, Pixmap)> {
     let black = Pet::load("black");
     let gold = Pet::load("blue-golden");
     let scenes = Together::load()?;
@@ -304,7 +311,8 @@ pub fn atlas() -> io::Result<Vec<u8>> {
             }
         }
     }
-    Ok(pixels)
+    let greeting = scenes.hello.into_iter().next().unwrap().img;
+    Ok((pixels, greeting))
 }
 
 // Action sheet rows: thinking, handling, stretching, reacting.

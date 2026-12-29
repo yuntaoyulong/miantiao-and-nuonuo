@@ -115,9 +115,12 @@ python3 tools/package.py
 (cd dist && sha256sum -c SHA256SUMS)
 ~~~
 
+构建后，打开 `dist/preview/greeting.png` 可以查看两只猫碰鼻前的原尺寸画面。面条的虹膜位置和糯糯的毛色范围标在原图坐标上。替换动作图集时，请同步检查 `src/motion/iris_solo.rs`、`iris_pair.rs` 和 `pair_mask.rs`。
+
 测试需要 Python 的 Pillow、系统 libXcursor 和 niri。Linux 安装测试使用临时目录。
 
 ~~~sh
+cargo test --release --locked --bin pawsprint
 cargo test --release --locked --manifest-path live/Cargo.toml
 python3 tests/live_check.py dist
 python3 tests/linux_validate.py dist/Linux

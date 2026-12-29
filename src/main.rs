@@ -139,7 +139,10 @@ fn main() -> io::Result<()> {
     portraits.save(&dist.join("Linux/Portraits"))?;
     emit_png(&preview.join("events.png"), 1024, 26 * 128, &events)?;
     emit_png(&preview.join("glyphs.png"), 1024, 26 * 128, &glyphs)?;
-    let atlas = motion::atlas()?;
+    let (atlas, greeting) = motion::atlas()?;
+    greeting
+        .save_png(preview.join("greeting.png"))
+        .map_err(io::Error::other)?;
     emit_png(
         &preview.join("cats.png"),
         (motion::SIDE * motion::COLS) as u32,

@@ -6,6 +6,7 @@ from struct import unpack_from
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = {
+    "GREETING": ("preview/greeting.png", (447, 295)),
     "CATS": ("Linux/Live/cats.png", (8 * 128, 44 * 128)),
     "EVENTS": ("Linux/Live/events.png", (8 * 128, 26 * 128)),
     "GLYPHS": ("preview/glyphs.png", (8 * 128, 26 * 128)),

@@ -25,6 +25,8 @@ header,.row,.brand,.switch,.size,footer,.reading{display:flex;align-items:center
 header,.row,footer,.reading{justify-content:space-between}
 header{padding:clamp(14px,3.7vh,42px) 0 19px;border-bottom:1px solid var(--ink)}
 .brand{gap:18px;line-height:1}
+.brand img{height:clamp(44px,5.6vw,68px);width:auto}
+.dark .brand img{filter:drop-shadow(0 0 1px #ffffff96)}
 h1{font:700 clamp(23px,3.5vw,44px)/1.15 "Songti SC","Noto Serif CJK SC","SimSun",serif;letter-spacing:.02em;white-space:nowrap}
 .brand span{font:italic bold 21px/1 Georgia,serif;letter-spacing:-.04em;border-left:1px solid var(--line);padding:3px 0 3px 18px}
 .switch,.size{background:var(--surface);padding:3px;gap:2px;border-radius:7px}
@@ -156,7 +158,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 22px;gap:10px;font-size:1
   .small,.mono{font-size:11px}
   footer{flex-wrap:wrap;padding-top:10px}
 }
-@media(max-width:540px){.roles{grid-template-columns:repeat(4,minmax(0,1fr))}.quick{gap:5px}.quick button{font-size:12px;padding:5px 6px}}
+@media(max-width:540px){.brand img{display:none}.roles{grid-template-columns:repeat(4,minmax(0,1fr))}.quick{gap:5px}.quick button{font-size:12px;padding:5px 6px}}
 @media(max-width:400px){.brand span{display:none}.cards .card{grid-template-columns:1fr}.size span{display:none}}
 @media(max-width:360px){.moment{display:grid;justify-items:center;text-align:center;gap:0}.moment canvas{width:65px}}
 </style>
@@ -164,7 +166,10 @@ footer{border-top:1px solid var(--line);padding:18px 0 22px;gap:10px;font-size:1
 <body>
 <main>
   <header>
-    <div class="brand"><h1>面条和糯糯</h1><span>PawSprint</span></div>
+    <div class="brand">
+      <img src="__GREETING__" alt="面条的眼睛微微泛绿，纯黑的糯糯在旁边歪着头">
+      <h1>面条和糯糯</h1><span>PawSprint</span>
+    </div>
     <div class="switch" role="group" aria-label="背景">
       <button id="light" aria-pressed="true">浅色</button><button id="dark" aria-pressed="false">深色</button>
     </div>

@@ -116,7 +116,7 @@ dependencies = [
 
 [[package]]
 name = "pawsprint-live"
-version = "2.4.0"
+version = "2.4.1"
 dependencies = [
  "libc",
  "png",

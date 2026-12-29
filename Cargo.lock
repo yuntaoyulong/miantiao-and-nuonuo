@@ -84,7 +84,7 @@ dependencies = [
 
 [[package]]
 name = "pawsprint"
-version = "2.4.0"
+version = "2.4.1"
 dependencies = [
  "png",
  "tiny-skia",
