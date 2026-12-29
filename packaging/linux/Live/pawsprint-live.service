@@ -1,0 +1,18 @@
+[Unit]
+Description=PawSprint mouse companions
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+ConditionEnvironment=WAYLAND_DISPLAY
+StartLimitIntervalSec=60
+StartLimitBurst=4
+
+[Service]
+Type=exec
+ExecStart=%h/.local/lib/pawsprint-live/pawsprint-live
+NoNewPrivileges=true
+UMask=0077
+Restart=on-failure
+RestartSec=4
+
+[Install]
+WantedBy=graphical-session.target

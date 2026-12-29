@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>面条和糯糯 · PawSprint</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --paper:#f5f4ef;--ink:#222724;--gray:#666a62;--line:#d3d5ca;--surface:#e5e6de;
+  --field:#fbfaf5;--accent:#a34424;--chosen:#f5e8de;--under:#d7d8cf;
+  color-scheme:light;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif
+}
+:root.dark{
+  --paper:#171a19;--ink:#eaeae3;--gray:#afb5ab;--line:#3b413f;--surface:#343a39;
+  --field:#232826;--accent:#ffb18c;--chosen:#42342d;--under:#454d49;color-scheme:dark
+}
+body{margin:0;color:var(--ink);background:var(--paper)}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none;border-radius:5px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main{width:min(1240px,93%);margin:auto}
+header,.row,.brand,.switch,.size,footer,.reading{display:flex;align-items:center}
+header,.row,footer,.reading{justify-content:space-between}
+header{padding:clamp(14px,3.7vh,42px) 0 19px;border-bottom:1px solid var(--ink)}
+.brand{gap:18px;line-height:1}
+h1{font:700 clamp(23px,3.5vw,44px)/1.15 "Songti SC","Noto Serif CJK SC","SimSun",serif;letter-spacing:.02em;white-space:nowrap}
+.brand span{font:italic bold 21px/1 Georgia,serif;letter-spacing:-.04em;border-left:1px solid var(--line);padding:3px 0 3px 18px}
+.switch,.size{background:var(--surface);padding:3px;gap:2px;border-radius:7px}
+.switch button,.size button{padding:6px 14px;font-size:13px}
+button[aria-pressed="true"]{color:var(--ink);background:var(--field);box-shadow:0 1px 3px #141a1120}
+button[aria-pressed="false"]{color:var(--gray)}
+button:hover{color:var(--accent)}
+.columns{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(296px,1fr);gap:3%;margin:clamp(18px,3vh,32px) 0 24px}
+.row{gap:10px;min-height:37px;margin-bottom:12px}
+h2{font-size:17px;font-weight:600;letter-spacing:.04em}
+.small,.mono{font:12px/1.4 ui-monospace,"SFMono-Regular",Consolas,monospace;color:var(--gray)}
+.size button{font:12px/1.4 ui-monospace,Consolas,monospace;padding:5px 10px}
+.size span{font-size:11px;color:var(--gray);padding:0 6px}
+#trial,.stage{height:clamp(330px,47vh,570px);position:relative;border-radius:9px}
+#trial{
+  background-color:var(--field);border:1px solid var(--line);
+  background-image:radial-gradient(var(--under) .85px,transparent .9px);background-size:17px 17px;
+  overflow:hidden;background-position:center;touch-action:none;user-select:none;-webkit-user-select:none
+}
+#trial.tracking{cursor:none;border-color:var(--accent)}
+#marker,#paw{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+#marker{width:72px}
+#paw{width:64px;z-index:1}
+#cue{position:absolute;top:71%;left:50%;transform:translateX(-50%);font-size:13px;color:var(--gray);
+  padding:5px 12px;background:var(--field);white-space:nowrap;pointer-events:none}
+.tracking #cue{display:none}
+.hint{margin-top:11px;color:var(--gray);font-size:13px}
+.pulse{position:absolute;width:20px;height:20px;border:1.5px solid var(--accent);border-radius:50%;pointer-events:none;
+  transform:translate(-50%,-50%);animation:ping .5s ease-out both}
+@keyframes ping{from{opacity:1;transform:translate(-50%,-50%) scale(.6)}to{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+.stage{background:var(--surface);display:grid;place-items:center}
+.mark{position:absolute;inset:17px;opacity:.65;pointer-events:none;
+  --tick:linear-gradient(var(--gray),var(--gray));
+  background:var(--tick) top left,var(--tick) top right,var(--tick) bottom left,var(--tick) bottom right,
+    var(--tick) top left,var(--tick) top right,var(--tick) bottom left,var(--tick) bottom right;
+  background-size:13px 1px,13px 1px,13px 1px,13px 1px,1px 13px,1px 13px,1px 13px,1px 13px;
+  background-repeat:no-repeat}
+#hero{width:80%;height:80%;object-fit:contain;position:absolute}
+.viewer-title,#brakeDemo{display:flex;align-items:center;gap:10px}
+#brakeDemo{gap:5px;font-size:13px;padding:4px 9px;color:var(--accent);border:1px solid var(--line)}
+#brakeDemo:hover,#brakeDemo[aria-pressed="true"]{border-color:var(--accent);background:var(--chosen);box-shadow:none}
+.reading{margin-top:11px;gap:8px;flex-wrap:wrap}
+#mode{font-size:12px;color:var(--accent)}
+#mode:before{content:"";display:inline-block;width:6px;height:6px;vertical-align:2px;background:currentColor;border-radius:50%;margin-right:7px}
+#status{font-size:14px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.card{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;justify-items:center;gap:3px;padding:10px;
+  background:var(--field);border:1px solid transparent;border-radius:8px;font-size:14px}
+.card canvas{width:100%;max-width:98px}
+.card:hover,.card[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--chosen);box-shadow:none}
+.card[aria-pressed="false"]{color:var(--ink)}
+.moments{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.moment{display:flex;align-items:center;justify-content:center;gap:6%;padding:6px 3%;
+  background:var(--field);border:1px solid var(--line);border-radius:10px;text-align:left}
+.moment canvas{width:39%;max-width:104px}
+.moment strong{display:block;color:var(--ink);font-size:16px;letter-spacing:.04em}
+.moment small{display:block;color:var(--gray);font-size:12px;margin-top:4px}
+.moment:hover,.moment[aria-pressed="true"]{border-color:var(--accent);background:var(--chosen);box-shadow:none}
+.moment:hover strong,.moment[aria-pressed="true"] strong{color:var(--accent)}
+.moment[aria-pressed="true"] small{color:var(--accent)}
+.strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.strip .moment{flex:1 1 0;min-width:0;padding:8px 5px;gap:4%}
+.strip .moment canvas{max-width:84px;width:43%}
+.strip .moment strong{font-size:14px}
+.strip .moment small{font-size:12px}
+@media(max-width:1130px){#mouseCards .moment{flex-basis:22%}}
+@media(max-width:890px){#restCards .moment{flex-basis:29%}}
+.trial-controls,.quick{display:flex;align-items:center;gap:6px}
+.trial-controls{gap:16px}
+.quick button,.role[aria-pressed="true"]{color:var(--accent)}
+.quick button{padding:4px 10px;font-size:13px;border:1px solid var(--line)}
+.quick button:hover,.quick button[aria-pressed="true"]{border-color:var(--accent);background:var(--chosen);box-shadow:none}
+#restore{color:var(--accent)}
+#restore:disabled{color:var(--gray);border-color:transparent;cursor:default}
+.section{margin-top:28px;border-top:1px solid var(--line);padding-top:20px}
+.roles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.role{position:relative;display:grid;justify-items:center;align-content:center;gap:6px;padding:10px 2px;
+  font-size:13px;background:var(--field);border:1px solid transparent;border-radius:8px}
+.role canvas{width:min(90%,96px)}
+.role[aria-pressed="false"]{color:var(--ink)}
+.role:hover,.role[aria-pressed="true"]{background:var(--chosen);border-color:var(--accent);box-shadow:none}
+.role[aria-pressed="true"]:before{content:"";position:absolute;right:8px;top:8px;background:var(--accent);width:5px;height:5px;border-radius:50%}
+#native{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;margin:16px 0 24px}
+#native span{border-radius:6px;display:grid;align-content:center;justify-items:center;gap:4px;
+  padding:12px 0;background:var(--surface);font-size:13px;user-select:none}
+#native span:hover{background:var(--chosen);color:var(--accent)}
+#native code{font-size:11px;color:var(--gray)}
+@media(max-width:1080px){.roles{grid-template-columns:repeat(7,minmax(0,1fr))}.quick button{padding:4px 7px}}
+@media(max-width:1040px){
+  .trial-title{flex-wrap:wrap}
+  .quick{grid-column:1/-1;grid-row:2}
+  .trial-controls{display:contents}
+  .trial-title{display:grid;grid-template-columns:1fr auto}
+  .viewer{display:flex;flex-direction:column}
+  .stage{flex:1;height:auto}
+}
+footer{border-top:1px solid var(--line);padding:18px 0 22px;gap:10px;font-size:12px;color:var(--gray)}
+#error{color:var(--accent);font-size:14px}
+@media(max-width:960px){
+  .moment{gap:4%}.moment strong{font-size:14px}.moment small{font-size:11px}
+  .card{grid-template-columns:1fr;font-size:13px;padding:8px}
+  .card canvas{max-width:70px}
+  .cards{gap:7px}
+}
+@media(max-width:760px){
+  header{padding:15px 0}
+  .brand{gap:9px}.brand span{font-size:13px;padding-left:9px;letter-spacing:.06em}
+  .switch button{padding:5px 9px;font-size:12px}
+  .columns{display:block;margin:14px 0 18px}
+  .size button{padding:5px 8px}
+  .row{min-height:30px;margin-bottom:8px}
+  #trial{height:clamp(240px,40vh,380px)}
+  .hint{margin-top:7px;font-size:12px}
+  .roles{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .section{margin-top:14px;padding-top:14px}.section .row{flex-wrap:wrap}
+  .role{font-size:12px}
+  .viewer{margin-top:12px;display:grid;grid-template-columns:1fr auto;column-gap:14px}
+  .stage{grid-area:1/2/3/3;width:120px;height:120px}
+  .mark{inset:5px}
+  .viewer .row{margin:0;align-self:end;flex-wrap:wrap}
+  .reading{align-self:start}
+  .card{grid-template-columns:1.1fr 1fr;gap:0;font-size:12px;padding:6px}
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .moments{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:14px}
+  .strip{gap:7px;margin-bottom:14px}
+  #mouseCards .moment,#restCards .moment{flex-basis:41%}
+  .strip .moment canvas{max-width:69px}
+  .moment canvas{max-width:74px}
+  .small,.mono{font-size:11px}
+  footer{flex-wrap:wrap;padding-top:10px}
+}
+@media(max-width:540px){.roles{grid-template-columns:repeat(4,minmax(0,1fr))}.quick{gap:5px}.quick button{font-size:12px;padding:5px 6px}}
+@media(max-width:400px){.brand span{display:none}.cards .card{grid-template-columns:1fr}.size span{display:none}}
+@media(max-width:360px){.moment{display:grid;justify-items:center;text-align:center;gap:0}.moment canvas{width:65px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><h1>面条和糯糯</h1><span>PawSprint</span></div>
+    <div class="switch" role="group" aria-label="背景">
+      <button id="light" aria-pressed="true">浅色</button><button id="dark" aria-pressed="false">深色</button>
+    </div>
+  </header>
+  <p id="error" role="alert"></p>
+  <div class="columns">
+    <section>
+      <div class="row trial-title" id="top">
+        <div class="trial-controls">
+          <h2>跟随试用</h2>
+          <div class="quick">
+            <button data-role="4" aria-pressed="false">加载思考</button>
+            <button data-role="1" aria-pressed="false">链接悬停</button>
+            <button data-role="11" aria-pressed="false">拖动</button>
+            <button id="restore" disabled>恢复跟随</button>
+          </div>
+        </div>
+        <div class="size" role="group" aria-label="双猫尺寸，单位像素">
+          <button aria-pressed="false">48</button><button aria-pressed="true">72</button>
+          <button aria-pressed="false">96</button><button aria-pressed="false">128</button><span>px</span>
+        </div>
+      </div>
+      <div id="trial" aria-label="在点阵内移动指针，试试单击、双击、拖动或上下滚动。触屏请拖动">
+        <canvas width="128" height="128" id="marker"></canvas>
+        <canvas id="paw" width="128" height="128" aria-label="操作图标"></canvas>
+        <p id="cue">试试左右键、中键和滚轮，触屏请拖动</p>
+      </div>
+      <p class="hint" id="hint">按住左键拖动叼球。松开后画圈喂鲜朗（直径至少 50 px），左右快晃两趟玩球（每段至少 32 px）。停下触发，移动取消。</p>
+    </section>
+    <section class="viewer">
+      <div class="row">
+        <div class="viewer-title">
+          <h2>动作特写</h2>
+          <button type="button" id="brakeDemo" aria-pressed="false" title="重播快跑、减速和收爪">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 8a7 7 0 1 1 1 6M3 3v5h5"/>
+            </svg>缓停
+          </button>
+        </div>
+        <span id="mode">等待移入</span>
+      </div>
+      <div class="stage"><div class="mark"></div><canvas id="hero" width="256" height="256" aria-label="双猫放大预览"></canvas></div>
+      <div class="reading"><span id="status"></span><span class="mono" id="speed"></span></div>
+    </section>
+  </div>
+  <section>
+    <div class="row"><h2>鼠标互动</h2><span class="small">在点阵内操作，或点卡片重播</span></div>
+    <div class="strip" id="mouseCards"></div>
+  </section>
+  <section>
+    <div class="row"><h2>双猫互动</h2><span class="small">松开按键画圈或快晃，停下触发</span></div>
+    <div class="moments" id="moments"></div>
+  </section>
+  <section>
+    <div class="row"><h2>待机图鉴</h2><span class="small">停下 1.5 秒换动作，8 秒后入睡</span></div>
+    <div class="strip" id="restCards"></div>
+  </section>
+  <section>
+    <div class="row"><h2>动作图鉴</h2><span class="small">单击试看 · 移入点阵恢复跟随</span></div>
+    <div class="cards" id="cards"></div>
+  </section>
+  <section class="section">
+    <div class="row"><h2>事件图鉴</h2><span class="small">26 种光标 · 单击固定，按 Esc 恢复跟随</span></div>
+    <div class="roles" id="roles"></div>
+  </section>
+  <section class="section">
+    <div class="row"><h2>系统光标实测</h2><span class="small">原生 CSS · 悬停测试</span></div>
+    <p class="hint">将鼠标移到下方方块，查看浏览器实际使用的系统光标。此处只请求切换指针，不会执行对应操作。实际显示取决于已安装的主题和浏览器支持。</p>
+    <div id="native"></div>
+  </section>
+  <footer><span>面条和糯糯是天天和青青的小猫，它们非常可爱。</span><span class="small">Windows &nbsp; / &nbsp; Linux &nbsp; / &nbsp; macOS</span></footer>
+  <noscript>请在浏览器中启用 JavaScript 以预览动画。</noscript>
+</main>
+<img id="atlas" src="__CATS__" alt="" hidden>
+<img id="events" src="__EVENTS__" alt="" hidden>
+<img id="glyphs" src="__GLYPHS__" alt="" hidden>
+<script>
+'use strict';
+const directions = ['右','右下','下','左下','左','左上','上','右上'];
+const names = ['慢走','快跑','转身','回头','趴下','睡觉','碰鼻','追逐玩球','喂鲜朗','相拥睡'];
+const NOSE=6, PLAY=7, FEED=8, NAP=9, BRAKE=10;
+const gestures=['回头后贴贴','1.6 秒内左右两趟','0.3–3 秒画一整圈','一起入睡'];
+const mouseActions=[
+  {row:33,key:'左键',name:'面条拍红球',ms:75},
+  {row:34,key:'右键',name:'糯糯拨蓝球',ms:75},
+  {row:35,key:'中键',name:'两猫击掌',ms:95},
+  {row:36,key:'滚轮向上',name:'追羽毛',ms:65},
+  {row:37,key:'滚轮向下',name:'扑羽毛',ms:65},
+  {row:38,key:'左键双击',name:'一起扑球',ms:95},
+  {row:39,key:'左键拖动',name:'叼球跟随',ms:100}
+];
+const restActions=[
+  {row:17,name:'回头看你',end:'再碰鼻'},
+  {row:40,name:'伸懒腰',end:'再趴下'},
+  {row:41,name:'洗脸',end:'再回头'},
+  {row:42,name:'看蝴蝶',end:'再贴贴'},
+  {row:43,name:'各自睡',end:'轻轻呼吸'}
+];
+const actionByRow=new Map([...mouseActions,...restActions].map(action=>[action.row,action]));
+const dinner=[0,1,2,3,4,3,5,6,5,3,4,5,6,7,7,7];
+const stopTime=180, playTime=4800;
+const grace=40, runOut=460, steps=[0,72,154,248,356,479,620,780,880];
+const demoLead=16*36;
+const wrap = i => (i + 8) % 8;
+const shortest = (from,to) => wrap(to-from+3)-3;
+const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
+
+// The preview buttons and recognised gestures share one clock. The fourth
+// value is the time to the next frame. Zero holds the last drawing.
+function interaction(kind,t) {
+  if (kind===FEED) return [23,dinner[Math.min(15,Math.floor(t/300))],kind,t<3900?300-t%300:0];
+  if (kind===PLAY && t<1360) return [21,Math.floor(t/85)%8,kind,85-t%85];
+  if (kind===NAP) {
+    if (t<1260) return [24,Math.floor(t/210),kind,210-t%210];
+    return [24,6+Math.floor((t-1260)/900)%2,kind,900-(t-1260)%900];
+  }
+  const [row,dt,start]=kind===NOSE?[20,300,0]:[22,200,1360];
+  const col=Math.min(7,Math.floor((t-start)/dt));
+  return [row,col,kind,col<7?dt-(t-start)%dt:0];
+}
+
+function mouseFrame(row,t,live=false) {
+  const {ms}=actionByRow.get(row), n=Math.floor(t/ms);
+  return [row,live?n%8:Math.min(7,n),row,live||n<7?ms-t%ms:0];
+}
+
+// Match live/src/response.rs. A scene is consumed only once it is shown.
+// Remember the last pick across batches so even the boundary cannot repeat.
+class RestCycle {
+  constructor() { this.used=new Set(); this.previous=null; }
+  next(dir,fast,cue) {
+    if (this.used.size===4) this.used.clear();
+    let choice=(Math.floor(dir/2)+Number(fast)+cue+this.used.size+2)%4;
+    while (this.used.has(choice) || this.previous===choice) choice=(choice+1)%4;
+    this.used.add(choice);
+    this.previous=choice;
+    return choice;
+  }
+}
+function sleepFrame(t,separate) {
+  const frame=interaction(NAP,t);
+  if (separate) frame[0]=frame[2]=43;
+  return frame;
+}
+function restFrame(branch,t,live=false) {
+  if (live && t>=6500) return sleepFrame(t-6500,branch===1||branch===2);
+  const end=[1000,1520,3040,3040][branch];
+  if (t<end) {
+    if (!branch) return [17,Math.min(7,Math.floor(t/105)),3,t<735?105-t%105:end-t];
+    const row=39+branch;
+    return [row,Math.floor(t/190)%8,row,190-t%190];
+  }
+  const row=[20,18,17,20][branch], ms=[300,180,160,300][branch];
+  const col=Math.min(7,Math.floor((t-end)/ms));
+  return [row,col,[NOSE,4,3,NOSE][branch],col<7?ms-(t-end)%ms:live?6500-t:0];
+}
+
+// Match live/src/trails.rs. Keep one short burst in memory and classify
+// only after a pause, so a turn in the middle of a gesture still follows.
+class Trail {
+  constructor() { this.reset(); }
+  reset() { this.points=[]; }
+  sample(t,x,y) {
+    const q=this.points;
+    while (q.length && t-q[0].t>3000) q.shift();
+    if (q.length>=2 && t-q[q.length-2].t<10) q.pop();
+    if (q.length>=640) q.shift();
+    q.push({t,x,y});
+  }
+  finish() {
+    const q=this.points;
+    this.reset();
+    if (q.length<5) return null;
+    return this.circle(q)?FEED:this.shake(q)?PLAY:null;
+  }
+  circle(q) {
+    const end=q[q.length-1];
+    let left=end.x,right=end.x,top=end.y,bottom=end.y;
+    // A straight approach to the loop is allowed. Test suffixes ending
+    // at the final position, normalising the axes for hand-drawn ovals.
+    for (let i=q.length-1;i>=0;i--) {
+      const p=q[i];
+      left=Math.min(left,p.x); right=Math.max(right,p.x);
+      top=Math.min(top,p.y); bottom=Math.max(bottom,p.y);
+      const w=right-left,h=bottom-top,d=Math.max(w,h);
+      if (q.length-i<10 || end.t-p.t<300 || Math.round(d)<50 || Math.min(w,h)<.63*d) continue;
+      if (Math.hypot((end.x-p.x)*2/w,(end.y-p.y)*2/h)>.46) continue;
+      let u=(p.x-left)*2/w-1,v=(p.y-top)*2/h-1,turn=0,travel=0,valid=true;
+      if (u*u+v*v<.52 || u*u+v*v>1.58) continue;
+      for (let j=i+1;j<q.length;j++) {
+        const a=q[j],x=(a.x-left)*2/w-1,y=(a.y-top)*2/h-1,r2=x*x+y*y;
+        if (r2<.52 || r2>1.58) { valid=false; break; }
+        if (Math.hypot(x-u,y-v)<.14 && a.t!==end.t) continue;
+        const delta=Math.atan2(u*y-v*x,u*x+v*y);
+        turn+=delta; travel+=Math.abs(delta);
+        if (Math.abs(delta)>=1.2 || travel>=8.3) { valid=false; break; }
+        u=x; v=y;
+      }
+      if (valid && Math.abs(turn)>=5.8 && Math.abs(turn)<=6.77 && travel-Math.abs(turn)<1.45 &&
+          (end.t-p.t)*2*Math.PI<=3020*Math.abs(turn)) return true;
+    }
+    return false;
+  }
+  shake(q) {
+    const end=q[q.length-1];
+    let top=end.y,bottom=end.y,from=end.x,peak=end.x,dir=0,turns=0;
+    let shortest=Infinity,longest=0;
+    for (let i=q.length-1;i>=0;i--) {
+      const p=q[i];
+      if (end.t-p.t>1600) break;
+      top=Math.min(top,p.y); bottom=Math.max(bottom,p.y);
+      // A reversal counts only after a 32 px retreat from the peak.
+      if (!dir) {
+        if (Math.abs(p.x-from)<32) continue;
+        dir=Math.sign(p.x-from); peak=p.x;
+      } else if ((p.x-peak)*dir>=0) peak=p.x;
+      else if ((peak-p.x)*dir>=32) {
+        const length=Math.abs(peak-from);
+        shortest=Math.min(shortest,length); longest=Math.max(longest,length);
+        turns++; from=peak; peak=p.x; dir=-dir;
+      }
+      if (turns===3) {
+        const length=Math.abs(peak-from),span=Math.max(longest,length);
+        if (Math.min(shortest,length)>=.45*span && Math.abs(end.x-peak)<=.60*span &&
+            bottom-top<=clamp(span*.38,14,60)) return true;
+      }
+    }
+    return false;
+  }
+}
+
+// Match live/src/behavior.rs. Read the phase of the last moving sample
+// without advancing it, so frame rate cannot change the time to stop.
+function finishStride(face,phase,idle,quick) {
+  const t=Math.max(0,idle-grace);
+  if (quick && t<runOut) {
+    const col=Math.floor(phase+t*(.028-.0000174*t))%8;
+    return [face+8,col,BRAKE,Math.min(16,runOut-t)];
+  }
+  const landing=quick?t-runOut:t+steps[4];
+  const next=steps.findIndex(at=>at>landing);
+  if (next<0) return [16,face,-1,0];
+  return [25+face,next-1,BRAKE,steps[next]-landing];
+}
+
+// A turn steps through adjacent stationary poses at the pointer.
+class Motion {
+  constructor(x,y,now,cycle=new RestCycle()) {
+    this.x=x; this.y=y; this.last=now; this.speed=0; this.phase=0;
+    this.dir=2; this.target=2; this.running=false; this.hasMoved=false;
+    this.nextTurn=0; this.pivot=null; this.freeUntil=0; this.vx=0; this.vy=0;
+    this.trail=new Trail(); this.gesture=null;
+    this.travel=0; this.lastRun=-Infinity;
+    this.cycle=cycle; this.scene=null; this.cue=0;
+    this.hit=null; this.left=null; this.tap=null;
+  }
+  input(row,x,y,now) {
+    // Zero releases the left button. Keep the initial click playing on up.
+    if (this.hit?.row===39 && row!==0) return;
+    this.x=x; this.y=y; this.last=now;
+    this.trail.reset(); this.gesture=null; this.scene=null;
+    this.speed=0; this.phase=0; this.travel=0; this.lastRun=-Infinity;
+    this.running=false; this.hasMoved=false; this.dir=this.target;
+    this.pivot=null; this.freeUntil=0;
+    if (row===0) {
+      this.left=null;
+      if (this.hit?.row===39) this.hit=null;
+      return;
+    }
+    if (row===33) {
+      this.left={x,y};
+      if (this.tap && now-this.tap.at<=320 && Math.hypot(this.tap.x-x,this.tap.y-y)<=8) row=38;
+    }
+    this.tap=row===33?{x,y,at:now}:null;
+    const wheel=row===36||row===37;
+    const repeat=wheel && this.hit?.row===row && now-this.hit.at<220;
+    const start=repeat?this.hit.start:now;
+    this.hit={row,x,y,start,at:now,until:now+8*actionByRow.get(row).ms};
+    this.cue=row===33?2:row===34?1:wheel?3:0;
+  }
+  move(x,y,now) {
+    const dx=x-this.x, dy=y-this.y, distance=Math.hypot(dx,dy);
+    if (distance<0.9) return;
+    this.scene=null;
+    if (this.left && this.hit?.row!==39 && Math.hypot(x-this.left.x,y-this.left.y)>=6) {
+      this.hit={row:39,start:now,until:Infinity};
+      this.tap=null;
+    }
+    if (!this.left && this.hit && Math.hypot(x-this.hit.x,y-this.hit.y)>6) {
+      this.hit=null; this.cue=0;
+    }
+    // Do not collect drag samples for a circle or shake, even after holding
+    // the button long enough for the first tap animation to finish.
+    if (this.left || (this.hit && now<this.hit.until)) {
+      this.x=x; this.y=y; this.last=now;
+      return;
+    }
+    const dt=Math.max(1,now-this.last);
+    this.gesture=null;
+    if (dt>=stopTime) {
+      this.trail.reset();
+      this.travel=0; this.lastRun=-Infinity; this.running=false;
+    }
+    this.travel=Math.min(16,this.travel+distance);
+    if (!this.trail.points.length) this.trail.sample(now-Math.min(dt,16),this.x,this.y);
+    this.trail.sample(now,x,y);
+    const waking=dt>75 || !this.hasMoved;
+    const pace=distance*1000/(waking?16:dt);
+    this.speed=waking?pace:this.speed+(pace-this.speed)*(1-Math.exp(-dt/38));
+    if (this.speed>520) this.running=true;
+    else if (this.speed<420) this.running=false;
+    if (this.running) this.lastRun=now;
+    // Hysteresis prevents jitter near the boundaries between two octants.
+    const alpha=waking || this.vx*dx + this.vy*dy<=0 ? 1 : 0.48;
+    this.vx+=(dx/distance-this.vx)*alpha;
+    this.vy+=(dy/distance-this.vy)*alpha;
+    const heading=Math.atan2(this.vy,this.vx)*4/Math.PI;
+    if (Math.abs(shortest(this.target,heading))>0.58 || waking) this.target=wrap(Math.round(heading));
+    if (!this.hasMoved) this.dir=this.target;
+    const gap=Math.abs(shortest(this.dir,this.target));
+    if (gap>=2 && !this.pivot && now>=this.freeUntil) {
+      this.pivot={x:this.x,y:this.y,start:now,release:null};
+      this.nextTurn=now;
+    } else if (!this.pivot) {
+      this.dir=this.target;
+    }
+    this.phase=(this.phase+Math.min(distance/(this.running?19:10),Math.min(dt,20)*0.032))%8;
+    this.x=x; this.y=y; this.last=now; this.hasMoved=true;
+  }
+  // Keep the native pointer responsive. The cats alone wait at the old
+  // spot, then smoothly close the gap to the latest pointer position.
+  follow(now) {
+    const p=this.pivot;
+    if (!p) return [this.x,this.y];
+    if (p.release===null) {
+      if (this.dir===this.target || now-p.start>=105) {
+        p.release=Math.min(now,p.start+105);
+      } else return [p.x,p.y];
+    }
+    const t=clamp((now-p.release)/72,0,1);
+    if (t>=1) { this.pivot=null; this.freeUntil=now+100; }
+    const w=(1-t)**2;
+    return [this.x+(p.x-this.x)*w,this.y+(p.y-this.y)*w];
+  }
+  pose(now) {
+    const idle=now-this.last;
+    if (this.hit && now<this.hit.until) {
+      const frame=mouseFrame(this.hit.row,now-this.hit.start,true);
+      frame[3]=Math.min(frame[3],this.hit.until-now);
+      return frame;
+    }
+    this.hit=null;
+    if (this.left) return [16,this.dir,-1,0];
+    if (this.pivot && this.pivot.release===null) {
+      while (this.dir!==this.target && now>=this.nextTurn) {
+        this.dir=wrap(this.dir+Math.sign(shortest(this.dir,this.target)));
+        this.nextTurn+=30;
+      }
+      if (now-this.pivot.start>=105) this.dir=this.target;
+      if (this.dir===this.target) {
+        this.pivot.release=Math.min(now,this.pivot.start+105);
+      }
+    } else this.dir=this.target;
+    const d=this.dir;
+    if (this.dir!==this.target) return [16,d,2];
+    if (idle>=stopTime && this.trail.points.length) this.gesture=this.trail.finish();
+    if (this.gesture && idle>=8000) return sleepFrame(idle-8000,false);
+    if (this.gesture && idle<stopTime+playTime) {
+      const frame=interaction(this.gesture,idle-stopTime);
+      if (!frame[3]) frame[3]=stopTime+playTime-idle;
+      return frame;
+    }
+    if (this.gesture) {
+      const frame=interaction(NOSE,idle-stopTime-playTime);
+      if (!frame[3]) frame[3]=8000-idle;
+      return frame;
+    }
+    if (idle>=1500) {
+      if (this.scene===null) {
+        this.scene=this.cycle.next(d,this.last-this.lastRun<=220,this.cue);
+        this.cue=0;
+      }
+      return restFrame(this.scene,idle-1500,true);
+    }
+    // Never sleep past gesture recognition, even during a long landing step.
+    const untilCheck=(this.trail.points.length?stopTime:1500)-idle;
+    if (!this.hasMoved || (this.travel<16 && idle>=85)) return [16,d,-1,untilCheck];
+    if (this.travel<16 || idle<grace) {
+      return [d+(this.running?8:0),Math.floor(this.phase),Number(this.running),(this.travel<16?85:grace)-idle];
+    }
+    const frame=finishStride(d,this.phase,idle,this.last-this.lastRun<=220);
+    frame[3]=Math.min(frame[3]||Infinity,untilCheck);
+    return frame;
+  }
+}
+const $=id=>document.getElementById(id);
+const atlas=$('atlas'), paw=$('paw'), trial=$('trial'), marker=$('marker');
+const events=$('events'), glyphs=$('glyphs'), hint=$('hint'), followHint=hint.textContent;
+// Match the indices and the polarities in src/glyphs.rs. Only the first
+// 22 names correspond to CSS keywords in the native pointer test.
+const roles=[
+  ['普通跟随','default',3.2,3.2],['链接悬停','pointer',15,3.65],
+  ['文本选择','text'],['竖排文本','vertical-text'],
+  ['加载思考','wait'],['后台加载','progress',3.2,3.2],
+  ['请求帮助','help',3.2,3.2],['精确选择','crosshair'],
+  ['单元格','cell'],['移动','move'],['可抓取','grab',19,23],['拖动','grabbing',19,23],
+  ['禁止','not-allowed'],['复制','copy',3.2,3.2],['快捷方式','alias',3.2,3.2],
+  ['放大','zoom-in',15,16],['缩小','zoom-out',15,16],
+  ['纵向调整','ns-resize'],['横向调整','ew-resize'],
+  ['主对角调整','nwse-resize'],['副对角调整','nesw-resize'],
+  ['右键菜单','context-menu',3.2,3.2],['手写','pencil',4,35.5],
+  ['候选选择','up-arrow',18.5,3.35],['联系人','person',3.2,3.2],['位置','location',3.2,3.2]
+];
+let role=0, roleStart=0;
+const roleButtons=[];
+const restCycle=new RestCycle();
+let active=null, preview=-1, size=72, began=0, alarm=0, raf=0, ready=false;
+let lastTile=-1, lastRead=0;
+const buttons=[];
+function draw(canvas,row,col,source=atlas) {
+  const ctx=canvas.getContext('2d');
+  ctx.imageSmoothingQuality='high';
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(source,col*128,row*128,128,128,0,0,canvas.width,canvas.height);
+}
+// A composite portrait keeps the native symbol separate from the cats.
+function portrait(canvas,i,frame) {
+  const ctx=canvas.getContext('2d'), s=canvas.width;
+  ctx.clearRect(0,0,s,s);
+  ctx.imageSmoothingQuality='high';
+  if (i) ctx.drawImage(events,frame*128,i*128,128,128,s*.11,s*.11,s*.89,s*.89);
+  else ctx.drawImage(atlas,2*128,16*128,128,128,s*.11,s*.11,s*.89,s*.89);
+  ctx.drawImage(glyphs,frame*128,i*128,128,128,0,0,s*.8,s*.8);
+}
+function showEvent(now) {
+  const elapsed=now-roleStart;
+  const animated=role===4||role===5;
+  const frame=animated?Math.floor(elapsed/150)%8:0;
+  const index=atlas.naturalHeight/128*8+role*8+frame;
+  if (index!==lastTile) {
+    draw(marker,role,frame,events);
+    draw(paw,role,frame,glyphs);
+    portrait($('hero'),role,frame);
+    $('status').textContent=roles[role][0];
+    $('speed').textContent=roles[role][1];
+    lastTile=index;
+  }
+  if (animated) alarm=setTimeout(refresh,Math.ceil(150-elapsed%150));
+}
+function show(row,col,kind,now) {
+  const index=row*8+col;
+  if (lastTile!==index) {
+    draw(marker,row,col);
+    draw($('hero'),row,col);
+    lastTile=index;
+  }
+  const landing=row>=25 && row<=32;
+  const heading=row===16?col:landing?row-25:row%8;
+  const direction=row<=16||landing?' · 向'+directions[heading]:'';
+  const slowing=row<16?'减速':col<4?'小跑':col<6?'慢走':'收爪';
+  const action=actionByRow.get(row);
+  const label=action?.name || ({21:'追逐',22:'玩球击掌',23:'吃鲜朗猫粮'})[row] || names[kind];
+  const desc=(kind<0?'站定':kind===BRAKE?slowing:label)+direction;
+  if ($('status').textContent!==desc) $('status').textContent=desc;
+  const moving=active && kind>=0 && kind<=2;
+  if (!moving || now-lastRead>=100) {
+    const speed=$('speed');
+    if (preview===BRAKE) {
+      const idle=now-began-demoLead;
+      speed.textContent=idle<0?'指针移动中':kind<0?'已收爪':'指针停下 '+(idle/1000).toFixed(2)+' s';
+    } else if (action?.key) speed.textContent=action.key;
+    else if (preview>=0) speed.textContent='单项预览';
+    else if (active && active.scene!==null) speed.textContent='待机';
+    else if (kind===PLAY||kind===FEED) speed.textContent='手势触发';
+    else speed.textContent=Math.round(moving?active.speed:0)+' px/s';
+    lastRead=now;
+  }
+}
+function place(now=performance.now()) {
+  let x=active?active.x:(trial.clientWidth-size)/2-8;
+  if (preview===BRAKE) {
+    const span=clamp(trial.clientWidth-size-48,0,460);
+    x+=span*(clamp((now-began)/demoLead,0,1)-.5);
+  }
+  const y=active?active.y:(trial.clientHeight-size)/2-8;
+  const pos=(node,x,y)=>node.style.transform='translate3d('+x+'px,'+y+'px,0)';
+  const [,,hx=19.5,hy=21]=roles[role];
+  const dx=Math.floor(hx*64/100), dy=Math.floor(hy*64/100);
+  pos(paw,x-dx,y-dy);
+  const [cx,cy]=active&&!role?active.follow(now):[x,y];
+  pos(marker,clamp(cx+10-dx,0,trial.clientWidth-size),clamp(cy+10-dy,0,trial.clientHeight-size));
+}
+const samples=[[4,2],[8,0],[16,6],[17,7],[18,6],[19,3],[20,4],[22,4],[23,4],[24,7]];
+function demo(now) {
+  const t=now-began, i=preview;
+  if (i<0) return [16,2,-1];
+  if (i===BRAKE) {
+    // Two full running cycles lead into the same landing used by Motion.
+    if (t<demoLead+grace) return [8,Math.floor(Math.min(t,demoLead)/36)%8,1,demoLead+grace-t];
+    return finishStride(0,0,t-demoLead,true);
+  }
+  if (actionByRow.get(i)?.key) return mouseFrame(i,t);
+  if (i===43) return sleepFrame(t,true);
+  if (actionByRow.has(i)) return restFrame(restActions.findIndex(a=>a.row===i),t);
+  if (i>=NOSE) return interaction(i,t);
+  const interval=[115,48,90,110,110,260][i];
+  const step=Math.floor(t/interval);
+  if (i===2) return [16,wrap(4+Math.min(4,step)),2,step<4?interval-t%interval:0];
+  const col=i===5?step%8:Math.min(7,step);
+  return [samples[i][0],col,i,i===5||step<7?interval-t%interval:0];
+}
+function refresh() {
+  if (!ready || document.hidden) return;
+  clearTimeout(alarm);
+  const now=performance.now();
+  if (role) { showEvent(now); return; }
+  const [row,col,kind,wait]=active?active.pose(now):demo(now);
+  show(row,col,kind,now);
+  if (preview===BRAKE || (active && active.pivot)) {
+    place(now);
+    if (active || now-began<demoLead) { update(); return; }
+  }
+  // At rest, wake only for the next pose change. Movement restarts this clock.
+  if (wait>0) alarm=setTimeout(refresh,Math.ceil(wait));
+}
+function update() {
+  if (!raf) raf=requestAnimationFrame(()=>{raf=0;refresh()});
+}
+function switchMode(i) {
+  preview=i;
+  began=performance.now();
+  let mode=i<0?'等待移入':'图鉴预览';
+  if (role) mode='已固定事件';
+  else if (active) mode='正在跟随';
+  else if (i===BRAKE) mode='缓停示范';
+  else if (actionByRow.has(i)) mode=actionByRow.get(i).key?'鼠标互动':'待机图鉴';
+  else if (i>=NOSE) mode='双猫互动';
+  $('mode').textContent=mode;
+  $('restore').disabled=!role && i<0;
+  for (const b of roleButtons) {
+    b.setAttribute('aria-pressed',String(Number(b.dataset.role)===role && i<0));
+  }
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+  trial.classList.toggle('tracking',!!active);
+  $('cue').textContent=role?roles[role][0]+' · 移动试用':i<0?'试试左右键、中键和滚轮，触屏请拖动':i===BRAKE?'点「缓停」重播，移入点阵恢复跟随':'移入点阵，恢复跟随';
+  place(); update();
+}
+function choose(i,action=-1) {
+  active=null;
+  role=i;
+  roleStart=performance.now();
+  lastTile=-1;
+  hint.textContent=role?'已固定「'+roles[i][0]+'」。移动或停下都会保留该事件，按 Esc 或单击「恢复跟随」退出。':followHint;
+  if (!role) draw(paw,0,0,glyphs);
+  switchMode(action);
+  const top=$('top').getBoundingClientRect().top;
+  if (top<0) window.scrollBy(0,top-14);
+}
+$('restore').onclick=()=>choose(0);
+document.addEventListener('keydown',e=>{
+  if (e.key==='Escape' && (role||preview>=0)) {
+    const current=active;
+    choose(0);
+    if (current) {
+      active=new Motion(current.x,current.y,performance.now(),restCycle);
+      switchMode(-1);
+    }
+  }
+});
+function leave() {
+  if (!active) return;
+  active=null;
+  switchMode(-1);
+}
+function track(e,input=null) {
+  if (!ready || e.isPrimary===false) return;
+  if (e.type==='pointerenter' && preview>=0) return;
+  const r=trial.getBoundingClientRect();
+  const x=clamp(e.clientX-r.left-trial.clientLeft,0,trial.clientWidth);
+  const y=clamp(e.clientY-r.top-trial.clientTop,0,trial.clientHeight);
+  const now=performance.now();
+  if (!active) {
+    active=new Motion(x,y,now,restCycle);
+    switchMode(-1);
+  }
+  if (role) { active.x=x; active.y=y; }
+  else if (input!==null) active.input(input,x,y,now);
+  else active.move(x,y,now);
+  place(now); update();
+}
+trial.onpointermove=trial.onpointerenter=track;
+trial.onpointerleave=e=>{ if(e.pointerType!=='touch') leave() };
+trial.onpointercancel=leave;
+trial.onpointerdown=e=>{
+  if (!ready || !e.isPrimary || e.button<0 || e.button>2) return;
+  if (e.button===1 || e.button===2) e.preventDefault();
+  // Touch drags remain available for drawing circles or shaking.
+  track(e,e.pointerType==='touch'?null:[33,35,34][e.button]);
+  const dot=document.createElement('span');
+  dot.className='pulse';
+  dot.style.left=active.x+'px';dot.style.top=active.y+'px';
+  trial.append(dot);setTimeout(()=>dot.remove(),550);
+};
+trial.onpointerup=e=>{
+  if (active && e.isPrimary && e.pointerType!=='touch' && e.button>=0 && e.button<=2) track(e,0);
+};
+// Confine suppression of scrolling, middle paste and the context menu to
+// this surface. Leave modifier-wheel browser zoom available everywhere.
+trial.oncontextmenu=e=>{ if (e.button===2 || e.ctrlKey) e.preventDefault(); };
+trial.onmousedown=trial.onauxclick=e=>{ if (e.button===1 || e.button===2) e.preventDefault(); };
+trial.addEventListener('wheel',e=>{
+  if (!ready || !e.deltaY || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  track(e,e.deltaY<0?36:37);
+},{passive:false});
+window.addEventListener('blur',leave);
+window.addEventListener('resize',leave);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) leave(); else update() });
+for (const b of document.querySelectorAll('.size button')) {
+  b.onclick=()=>{
+    for(const n of b.parentElement.querySelectorAll('button')) n.setAttribute('aria-pressed',String(n===b));
+    size=Number(b.textContent);
+    marker.style.width=size+'px';
+    place();
+  };
+}
+function theme(dark) {
+  document.documentElement.classList.toggle('dark',dark);
+  $('light').setAttribute('aria-pressed',String(!dark));
+  $('dark').setAttribute('aria-pressed',String(dark));
+}
+function addCard(group,id,row,col,name,caption) {
+  const b=document.createElement('button'), c=document.createElement('canvas');
+  c.width=c.height=128;
+  b.type='button'; b.dataset.row=row;
+  b.append(c);
+  if (caption) {
+    const text=document.createElement('span'), title=document.createElement('strong'), tip=document.createElement('small');
+    title.textContent=name;
+    tip.textContent=caption;
+    text.append(title,tip);
+    b.className='moment';
+    b.append(text);
+  } else {
+    b.className='card';
+    b.append(name);
+  }
+  $(group).append(b);
+  draw(c,row,col);
+  buttons[id]=b;
+  b.onclick=()=>choose(0,id);
+}
+$('light').onclick=()=>theme(false);
+$('dark').onclick=()=>theme(true);
+theme(matchMedia('(prefers-color-scheme: dark)').matches);
+window.addEventListener('load',()=>{
+  if (![atlas,events,glyphs].every(img=>img.naturalWidth===1024 && img.naturalHeight===(img===atlas?44:26)*128)) {
+    $('error').textContent='图集未加载。请打开打包后的 PawSprint.html。';
+    return;
+  }
+  roles.forEach(([name,key],i)=>{
+    const b=document.createElement('button'), c=document.createElement('canvas');
+    c.width=c.height=160;
+    b.className='role'; b.type='button'; b.title=key;
+    b.dataset.role=i;
+    portrait(c,i,i===4||i===5?4:0);
+    b.append(c,name);
+    $('roles').append(b);
+    if (i<22 && CSS.supports('cursor',key)) {
+      const cell=document.createElement('span');
+      const code=document.createElement('code');
+      code.textContent=key; cell.style.cursor=key;
+      cell.append(name,code);
+      $('native').append(cell);
+    }
+  });
+  for (const b of document.querySelectorAll('[data-role]')) {
+    roleButtons.push(b);
+    b.onclick=()=>choose(Number(b.dataset.role));
+  }
+  names.forEach((name,i)=>{
+    addCard(i>=NOSE?'moments':'cards',i,...samples[i],name,gestures[i-NOSE]);
+  });
+  buttons[BRAKE]=$('brakeDemo');
+  buttons[BRAKE].onclick=()=>choose(0,BRAKE);
+  for (const {row,key,name,end} of actionByRow.values()) {
+    addCard(key?'mouseCards':'restCards',row,row,row===43||row===17?7:4,key||name,end||name);
+  }
+  ready=true;
+  new ResizeObserver(()=>place()).observe(trial);
+  const preset=()=>choose(location.hash==='#think'?4:0,({'#feed':FEED,'#brake':BRAKE,'#click':33})[location.hash]??-1);
+  window.addEventListener('hashchange',preset);
+  preset();
+  refresh();
+});
+</script>
+</body>
+</html>

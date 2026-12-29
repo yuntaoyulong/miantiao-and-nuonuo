@@ -1,0 +1,26 @@
+面条和糯糯 · PawSprint  ·  macOS
+
+本版包含猫爪指针和鼠标跟随程序，无需 Rust。只想让猫咪跟随时，可以直接双击 Live 里的「启动.command」。
+
+1. 从 Mousecape 项目发布页获取适配系统的版本。
+   https://github.com/alexzielenski/Mousecape/releases
+2. 打开 Mousecape，用 File → Import Cape（⌘O）导入 PawSprint.cape。
+3. 在主题列表中右击 PawSprint，选择 Apply。将鼠标移到文字、链接和窗口边缘试试。
+4. 双击 Live 里的「启动.command」让两只猫跟随。退出用菜单栏中的猫爪，或双击「停止.command」。
+5. 如需登录后自动应用，可使用 Mousecape 菜单的 Install Helper Tool。
+
+想恢复系统光标，在 Mousecape 选择 Restore Defaults（⌘R）。如果原本在用其他主题，重新应用原主题即可。
+
+猫爪主题包含 22 种造型，映射到 44 个系统光标标识，尺寸为 48 点，内含 1× 和 2× 图像。
+双猫由独立的 Live 程序根据鼠标动作驱动。只导入 .cape 不会显示两只猫。
+
+系统兼容性
+Mousecape 使用 macOS 私有图形接口。部分系统版本或自绘光标的应用可能保留默认指针。
+本主题已包含 macOS 26 的 ArrowS 和 IBeamS 别名，实际效果仍取决于 Mousecape 版本。
+若应用后箭头或文字光标未变，请先查看上游兼容性记录，保留系统安全设置。
+https://github.com/alexzielenski/Mousecape/issues/287
+
+备用图片版
+若系统无法读取当前光标，也可以退出 Live，导入并应用 PawSprint-Portraits.cape。
+它将双猫直接画进各个指针，不需要跟随进程，加载图案会动，不按方向、速度和静止时间切换。
+macOS 的系统彩球可能不使用 Mousecape 的等待指针。

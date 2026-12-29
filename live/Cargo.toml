@@ -1,0 +1,17 @@
+[package]
+name = "pawsprint-live"
+version = "2.4.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/yuntaoyulong/miantiao-and-nuonuo"
+publish = false
+
+[dependencies]
+libc = "0.2"
+png = "0.17"
+wayland-client = "0.31"
+wayland-protocols = {version="0.32",features=["client","unstable"]}
+wayland-protocols-wlr = {version="0.3",features=["client"]}
+
+[profile.release]
+strip = true

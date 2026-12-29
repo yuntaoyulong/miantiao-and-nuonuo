@@ -1,0 +1,28 @@
+# Local output and archives
+/dist/
+/previous/
+**/target/
+**/__pycache__/
+*.py[cod]
+
+# Machine-specific build paths
+/build-local.sh
+/live-build-local.sh
+/.cargo/config*
+/live/.cargo/config*
+.env
+.env.*
+*.local
+.DS_Store
+Thumbs.db
+
+# Photo and video references stay private
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.HEIC
+*.heic
+*.mp4
+*.mov
+*.MOV
