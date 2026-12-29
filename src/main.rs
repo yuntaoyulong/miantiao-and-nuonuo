@@ -149,6 +149,19 @@ fn main() -> io::Result<()> {
         (motion::SIDE * motion::ROWS) as u32,
         &atlas,
     )?;
+    // Phone GPUs need not support the 5632 px tall desktop texture.
+    // Android keeps only a few strips in memory, loading new poses on demand.
+    let rows = preview.join("rows");
+    fs::create_dir_all(&rows)?;
+    let width = motion::SIDE * motion::COLS;
+    for (i, strip) in atlas.chunks_exact(width * motion::SIDE * 4).enumerate() {
+        emit_png(
+            &rows.join(format!("{i}.png")),
+            width as u32,
+            motion::SIDE as u32,
+            strip,
+        )?;
+    }
     for (src, dst) in [
         ("linux", "Linux"),
         ("windows", "Windows"),

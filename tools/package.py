@@ -43,6 +43,10 @@ if __name__ == '__main__':
     source = [ROOT / f for f in ('Cargo.toml', 'Cargo.lock', 'README.md', 'LICENSE', 'THIRD-PARTY-NOTICES.txt', '.gitignore', '.gitattributes', 'live/Cargo.toml', 'live/Cargo.lock')]
     for folder in ('src', 'assets', 'packaging', 'tools', 'tests', 'live/src', 'docs'):
         source.extend((ROOT / folder).rglob('*'))
+    # Package Android source only. Never include signing keys or local build files.
+    for pattern in ('AndroidManifest.xml', 'README.md', '*.sh', 'res/**/*.xml',
+                    'src/**/*.java', 'tests/*.java', 'tests/*.py'):
+        source.extend((ROOT / 'android').glob(pattern))
     dest = DIST / 'PawSprint-source.zip'
     archive(dest, source, ROOT, 'PawSprint')
     targets += [dest, DIST / 'PawSprint.gif', DIST / 'PawSprint-events.gif', DIST / 'PawSprint-together.gif', DIST / 'PawSprint-brake.gif', DIST / 'PawSprint-click.gif', DIST / 'PawSprint.html']

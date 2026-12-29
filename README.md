@@ -6,6 +6,12 @@
 
 ![面条和糯糯碰鼻、追球、吃猫粮，最后抱在一起睡觉](docs/PawSprint-together.gif)
 
+## 带到手机上
+
+[下载 Android 测试版 APK](https://github.com/yuntaoyulong/miantiao-and-nuonuo/releases/download/v2.5.0-beta.1/PawSprint-Android.apk) · [看 18 秒操作演示](https://github.com/yuntaoyulong/miantiao-and-nuonuo/releases/download/v2.5.0-beta.1/PawSprint-Android.mp4) · [手机安装与权限说明](android/README.md)
+
+在 Android 8.0 及以上系统安装后，点「开启悬浮窗」，允许「面条和糯糯」显示在其他应用上层。两只猫会跟着手指跑，松手贴边。单击逗猫，双击喂食，长按可以收成一枚猫爪。手机无需安装 Rust。
+
 ## 带回桌面
 
 [下载离线试玩页](https://github.com/yuntaoyulong/miantiao-and-nuonuo/releases/latest/download/PawSprint.html) · [全部发布文件](https://github.com/yuntaoyulong/miantiao-and-nuonuo/releases/latest) · [使用与开发指南](docs/guide.md)
